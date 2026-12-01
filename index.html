@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SakuKelas 2 - Aplikasi Belajar Offline-First</title>
+  <meta name="theme-color" content="#0D9488" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Nunito', 'sans-serif'] },
+          colors: {
+            brand: {
+              teal: '#0D9488',
+              tealLight: '#CCFBF1',
+              coral: '#F97316',
+              coralLight: '#FFEDD5',
+              mint: '#10B981',
+              mintLight: '#D1FAE5',
+              bg: '#F3FAF8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #F3FAF8; color: #1E293B; -webkit-tap-highlight-color: transparent; }
+    .touch-target { min-height: 48px; }
+    .card-shadow { box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans select-none">
+
+  <!-- LOGIN SCREEN (USERNAME + PIN DARI TAB 'Users' GOOGLE SHEETS) -->
+  <div id="login-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-600 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 card-shadow text-center space-y-4 animate-pop">
+      <div class="w-16 h-16 rounded-3xl bg-teal-50 border-2 border-teal-200 text-3xl flex items-center justify-center mx-auto shadow-sm">🔐</div>
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">Akses Siswa Kelas 2</span>
+        <h2 id="login-app-title" class="text-xl font-black text-slate-800 mt-1.5">Masuk SakuKelas 2</h2>
+        <p class="text-xs text-slate-500 font-semibold mt-0.5">Masukkan Username dan PIN dari akunmu</p>
+      </div>
+
+      <div class="text-left space-y-1">
+        <label for="login-username" class="text-xs font-extrabold text-slate-600 uppercase tracking-wider pl-1">Username Siswa</label>
+        <input id="login-username" type="text" autocomplete="off" autocapitalize="none" placeholder="Contoh: siswa2" class="touch-target w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-teal-500 focus:outline-none font-extrabold text-slate-800 text-base bg-slate-50" />
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-slate-600 uppercase tracking-wider">PIN Akses</span>
+          <span id="login-pin-preview" class="text-xs font-bold text-teal-700">0 digit</span>
+        </div>
+        <div id="pin-dots" class="flex items-center justify-center gap-2.5 py-2 min-h-[32px]"></div>
+      </div>
+
+      <p id="login-error" class="hidden text-xs font-extrabold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3">Username atau PIN salah!</p>
+
+      <div class="grid grid-cols-3 gap-2.5 pt-1">
+        <button type="button" onclick="pressPin('1')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">1</button>
+        <button type="button" onclick="pressPin('2')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">2</button>
+        <button type="button" onclick="pressPin('3')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">3</button>
+        <button type="button" onclick="pressPin('4')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">4</button>
+        <button type="button" onclick="pressPin('5')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">5</button>
+        <button type="button" onclick="pressPin('6')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">6</button>
+        <button type="button" onclick="pressPin('7')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">7</button>
+        <button type="button" onclick="pressPin('8')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">8</button>
+        <button type="button" onclick="pressPin('9')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">9</button>
+        <button type="button" onclick="clearPin()" class="touch-target h-12 rounded-2xl bg-rose-50 hover:bg-rose-100 font-extrabold text-xs text-rose-700 transition">Hapus</button>
+        <button type="button" onclick="pressPin('0')" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 font-black text-lg text-slate-800 transition">0</button>
+        <button type="button" onclick="backspacePin()" class="touch-target h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 font-extrabold text-base text-slate-700 transition">⌫</button>
+      </div>
+
+      <button type="button" onclick="submitLogin()" class="touch-target w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base shadow-sm active:scale-95 transition">
+        Masuk Belajar 🚀
+      </button>
+
+      <div class="pt-1 flex items-center justify-between text-[11px] font-bold text-slate-400">
+        <span id="login-sync-info">Siap Offline</span>
+        <button type="button" onclick="manualSync()" class="text-teal-700 hover:underline font-extrabold">↻ Sinkron Akun</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-teal-200/80 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button id="btn-back" onclick="goHome()" class="hidden touch-target w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div id="brand-logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path stroke-linecap="round" d="M9 7h6M9 11h6M9 15h4"/></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="app-title" class="text-lg sm:text-xl font-black text-slate-800 tracking-tight leading-none">Saku<span class="text-teal-600">Kelas</span></h1>
+            <span id="badge-kelas" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">Kelas 2</span>
+          </div>
+          <p id="app-subtitle" class="text-xs text-slate-500 font-semibold mt-0.5">Buku Lengkap • Offline-First</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span id="sync-status" class="hidden md:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span> Tersinkronisasi
+        </span>
+        <button onclick="openPantauView()" id="btn-pantau" title="Pantau Progres Belajar Per Mapel" class="touch-target px-3 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 border border-indigo-200 active:scale-95 transition">
+          <span>📊</span><span>Pantau</span>
+        </button>
+        <button onclick="installPWA()" id="btn-install" title="Install Aplikasi ke HP" class="hidden touch-target px-2.5 py-2 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs items-center gap-1 shadow-sm active:scale-95 transition">
+          <span>📲</span><span class="hidden sm:inline">Install</span>
+        </button>
+        <button onclick="manualSync()" id="btn-sync" title="Sinkronisasi Materi & Akun" class="touch-target w-11 h-11 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs flex items-center justify-center border border-teal-200 active:scale-95 transition">
+          <svg id="icon-sync" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+        <button id="btn-lock" onclick="logoutUser()" title="Keluar Akun / Ganti Siswa" class="touch-target px-3 h-11 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs sm:text-sm flex items-center gap-1 active:scale-95 transition">
+          <span>Keluar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-12">
+
+    <!-- VIEW 0: PANTAU BELAJAR ORANG TUA (HALAMAN PENUH PER MAPEL) -->
+    <section id="view-pantau" class="hidden space-y-4 animate-pop">
+      <!-- Header Card Pantau -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow flex items-center gap-3.5">
+        <button onclick="goHome()" class="touch-target w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 shrink-0 active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2 leading-tight">
+            <span>📊</span>
+            <span>Pantau Belajar <span id="pantau-student-name">Siswa Kelas 2</span></span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-semibold mt-0.5">Ringkasan untuk orang tua</p>
+        </div>
+      </div>
+
+      <!-- Filter Pills Per Mapel -->
+      <div id="pantau-mapel-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- 4 Kartu Statistik (2x2 Grid) -->
+      <div id="pantau-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- Grafik Harian / Catatan Mapel -->
+      <div id="pantau-daily-section"></div>
+
+      <!-- Kartu Perlu Diulang -->
+      <div id="pantau-repeat-card" class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow space-y-2"></div>
+
+      <!-- Rincian Bab Per Mapel (Bisa Diklik) -->
+      <div id="pantau-chapters-container" class="space-y-4"></div>
+    </section>
+
+    <!-- VIEW 1: HOME (HERO BANNER + SEMESTER FOLDER + SUBJECT & CHAPTERS) -->
+    <section id="view-home" class="space-y-5 animate-pop">
+      <!-- Hero Greeting Banner -->
+      <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 text-white card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm">
+            <span>🌟</span><span>KURIKULUM MERDEKA & JARIMATIKA</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+            Halo, <span id="hero-student-name">Siswa Kelas 2</span>! 👋
+          </h2>
+          <p class="text-xs sm:text-sm text-teal-50 font-semibold">
+            Pilih Folder Semester di bawah ini, lalu ketuk bab pelajaran untuk mulai belajar!
+          </p>
+        </div>
+
+        <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-4 py-3 text-center shrink-0 self-start sm:self-center min-w-[116px]">
+          <div class="text-xs font-extrabold text-teal-50">Bab Selesai</div>
+          <div id="hero-bab-counter" class="text-2xl sm:text-3xl font-black text-amber-300 mt-0.5">0 / 0</div>
+        </div>
+      </div>
+
+      <!-- Semester Folder Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="setSemester(1)" id="tab-sem-1" class="touch-target rounded-3xl p-4 text-left transition flex items-center gap-3.5 bg-amber-50/90 border-2 border-amber-400 card-shadow">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center shrink-0">📁</div>
+          <div>
+            <div class="text-base sm:text-lg font-black text-amber-950 leading-tight">Semester 1</div>
+            <div id="sem-1-count" class="text-xs font-bold text-amber-800 mt-0.5">Ganjil • 0 Bab</div>
+          </div>
+        </button>
+
+        <button onclick="setSemester(2)" id="tab-sem-2" class="touch-target rounded-3xl p-4 text-left transition flex items-center gap-3.5 bg-white border-2 border-slate-200/80 hover:border-teal-300 card-shadow">
+          <div class="w-12 h-12 rounded-2xl bg-teal-50 text-2xl flex items-center justify-center shrink-0">📂</div>
+          <div>
+            <div class="text-base sm:text-lg font-black text-slate-800 leading-tight">Semester 2</div>
+            <div id="sem-2-count" class="text-xs font-bold text-slate-500 mt-0.5">Genap • 0 Bab</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Subject Filter Pills -->
+      <div id="mapel-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Chapter List -->
+      <div id="chapter-list" class="space-y-4"></div>
+    </section>
+
+    <!-- VIEW 2: LESSON WORKSPACE (4 TABS) -->
+    <section id="view-lesson" class="hidden space-y-4 animate-pop">
+      <!-- Lesson Banner -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow">
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span id="lesson-mapel-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-teal-100 text-teal-800">Matematika</span>
+          <span id="lesson-sem-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Semester 1</span>
+        </div>
+        <h2 id="lesson-title" class="text-xl sm:text-2xl font-black text-slate-800 leading-snug">Judul Bab</h2>
+        <p id="lesson-desc" class="text-sm text-slate-600 mt-1">Deskripsi singkat materi</p>
+      </div>
+
+      <!-- 4 Main Navigation Tabs -->
+      <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 card-shadow sticky top-[69px] z-20">
+        <button onclick="switchLessonTab('ringkasan')" id="ltab-ringkasan" class="touch-target rounded-xl py-2 px-1 text-xs sm:text-sm font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 transition bg-teal-600 text-white">
+          <span>📖</span><span>Ringkasan</span>
+        </button>
+        <button onclick="switchLessonTab('trik')" id="ltab-trik" class="touch-target rounded-xl py-2 px-1 text-xs sm:text-sm font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 transition text-slate-600 hover:bg-slate-100">
+          <span>⚡</span><span>Cara Cepat</span>
+        </button>
+        <button onclick="switchLessonTab('visual')" id="ltab-visual" class="touch-target rounded-xl py-2 px-1 text-xs sm:text-sm font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 transition text-slate-600 hover:bg-slate-100">
+          <span>🎨</span><span>Visual</span>
+        </button>
+        <button onclick="switchLessonTab('kuis')" id="ltab-kuis" class="touch-target rounded-xl py-2 px-1 text-xs sm:text-sm font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 transition text-slate-600 hover:bg-slate-100">
+          <span>🎯</span><span>Latihan</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: RINGKASAN MATERI -->
+      <div id="panel-ringkasan" class="space-y-4">
+        <div class="bg-teal-50/80 border border-teal-200 rounded-3xl p-5">
+          <h3 class="text-base font-extrabold text-teal-900 mb-2">💡 Inti Pelajaran</h3>
+          <p id="ringkasan-intro" class="text-base sm:text-lg text-slate-800 leading-relaxed font-medium"></p>
+        </div>
+        <div id="poin-penting-list" class="space-y-3"></div>
+
+        <!-- Bottom Flow Navigation: Ringkasan -> Cara Cepat / Latihan -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+          <button onclick="switchLessonTab('kuis')" class="touch-target w-full sm:w-auto px-4 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-extrabold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>🎯 Langsung ke Latihan</span>
+          </button>
+          <button onclick="switchLessonTab('trik')" class="touch-target w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>Lanjut: ⚡ Cara Cepat →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: CARA CEPAT & TRIK -->
+      <div id="panel-trik" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white border-2 border-slate-200 rounded-3xl p-5 card-shadow">
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 mb-2">🐢 Langkah Standar</span>
+            <h3 id="cara-biasa-judul" class="text-lg font-extrabold text-slate-800 mb-2">Cara Biasa</h3>
+            <p id="cara-biasa-isi" class="text-base text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 card-shadow">
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-200 text-amber-900 mb-2">🚀 Trik Jitu / Jembatan Keledai</span>
+            <h3 id="cara-cepat-judul" class="text-lg font-extrabold text-amber-950 mb-2">Cara Cepat</h3>
+            <p id="cara-cepat-isi" class="text-base text-amber-950 font-semibold leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Bottom Flow Navigation: Cara Cepat -> Visual -->
+        <div class="pt-2 flex items-center justify-between gap-2.5">
+          <button onclick="switchLessonTab('ringkasan')" class="touch-target px-4 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-extrabold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>← Ringkasan</span>
+          </button>
+          <button onclick="switchLessonTab('visual')" class="touch-target flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>Lanjut: 🎨 Alat Peraga Visual →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: VISUAL & VIDEO HEMAT KUOTA -->
+      <div id="panel-visual" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 card-shadow">
+          <h3 class="text-base font-extrabold text-slate-800 mb-1">🖼️ Alat Peraga Interaktif</h3>
+          <p id="visual-caption" class="text-sm text-slate-500 mb-4">Sentuh gambar atau kartu di bawah untuk berlatih langsung.</p>
+          <div id="visual-container" class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex flex-col items-center justify-center"></div>
+        </div>
+
+        <!-- Lazy-Load Video Card -->
+        <div id="video-card" class="bg-rose-50/70 border border-rose-200 rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div>
+              <span class="text-xs font-extrabold text-rose-700 uppercase">Video Pendamping (Hemat Data)</span>
+              <h4 id="video-judul" class="text-base font-extrabold text-slate-800 mt-0.5">Video Pembelajaran</h4>
+              <p id="video-durasi" class="text-xs font-semibold text-slate-500 mt-0.5">4 Menit • Tidak menyedot kuota otomatis</p>
+            </div>
+          </div>
+          <a id="video-link" href="#" target="_blank" rel="noopener noreferrer" class="touch-target w-full sm:w-auto px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm text-center shadow-sm active:scale-95 transition shrink-0">
+            Buka Video di YouTube ↗
+          </a>
+        </div>
+
+        <!-- Bottom Flow Navigation: Visual -> Latihan Soal -->
+        <div class="pt-2 flex items-center justify-between gap-2.5">
+          <button onclick="switchLessonTab('trik')" class="touch-target px-4 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-extrabold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>← Cara Cepat</span>
+          </button>
+          <button onclick="switchLessonTab('kuis')" class="touch-target flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>🎯 Mulai Latihan Soal →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: LATIHAN SOAL & PEMBAHASAN INSTAN -->
+      <div id="panel-kuis" class="hidden space-y-4">
+        <div id="quiz-container" class="bg-white border border-slate-200 rounded-3xl p-5 card-shadow"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SATU-SATUNYA BARIS YANG PERLU DIUBAH PER REPO / KELAS
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbxVFKtBUjqbZ7LIc65hYx20WxUrCUWCiEKPljZIBnINm24voExxamWRQC9aJ8pXhfJX/exec"; // Tempel URL Web App Google Apps Script Kelas 2 di sini
+
+    // =========================================================================
+    // 2. FALLBACK CONFIG (Otomatis tertimpa oleh tab 'config' di Google Sheets)
+    // =========================================================================
+    let APP_CONFIG = {
+      app_name: "SakuKelas 2",
+      kelas: 2,
+      subtitle: "Belajar Cepat & Hemat Kuota",
+      theme_color: "#0D9488",
+      storage_prefix: "sakukelas_k2_v1",
+      quiz_limit: 10
+    };
+
+    function getStorageKey(type) {
+      return `${APP_CONFIG.storage_prefix}_${type}`;
+    }
+
+    function applyAppConfig(newConfig) {
+      if (!newConfig || typeof newConfig !== 'object') return;
+      APP_CONFIG = { ...APP_CONFIG, ...newConfig };
+      document.title = `${APP_CONFIG.app_name} - Aplikasi Belajar Offline-First`;
+      const titleEl = document.getElementById('app-title');
+      const subEl = document.getElementById('app-subtitle');
+      const kelasEl = document.getElementById('badge-kelas');
+      const loginTitleEl = document.getElementById('login-app-title');
+      if (titleEl) {
+        if (APP_CONFIG.app_name === "SakuKelas 2" || APP_CONFIG.app_name === "SakuKelas") {
+          titleEl.innerHTML = 'Saku<span class="text-teal-600">Kelas</span>';
+        } else {
+          titleEl.textContent = APP_CONFIG.app_name;
+        }
+      }
+      if (subEl) subEl.textContent = "Buku Lengkap • Offline-First";
+      if (kelasEl) kelasEl.textContent = `Kelas ${APP_CONFIG.kelas}`;
+      if (loginTitleEl) loginTitleEl.textContent = `Masuk ${APP_CONFIG.app_name}`;
+      if (APP_CONFIG.theme_color) {
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', APP_CONFIG.theme_color);
+      }
+    }
+
+    // =========================================================================
+    // 3. DATA DUMMY BAWAAN (Langsung jalan 0 detik walau API_URL masih kosong)
+    // =========================================================================
+    const DEFAULT_DATA = {
+      config: {
+        app_name: "SakuKelas 2",
+        kelas: 2,
+        subtitle: "Belajar Cepat & Hemat Kuota",
+        theme_color: "#0D9488",
+        storage_prefix: "sakukelas_k2_v1",
+        quiz_limit: 10
+      },
+      users: [
+        { username: "siswa2", pin: "2222", nama: "Siswa Kelas 2", status: "AKTIF" }
+      ],
+      materi: [
+        {
+          id: "MAT2-S1-01",
+          semester: 1,
+          mapel: "Matematika",
+          bab: "Bab 1: Ayo Membilang Sampai dengan 50",
+          deskripsi: "Mengenal lambang dan nama bilangan 21 sampai 50, nilai tempat puluhan dan satuan, serta membandingkan bilangan.",
+          ringkasan_intro: "Bilangan 21 sampai 50 disusun oleh nilai tempat puluhan dan satuan. Setiap kelompok berisi 10 benda disebut 1 puluhan. Misalnya, 34 terdiri dari 3 puluhan (30) dan 4 satuan (4).",
+          poin_penting: [
+            { judul: "Membaca & Menulis Bilangan 21-50", isi: "Contoh: 25 dibaca dua puluh lima, 40 dibaca empat puluh, dan 49 dibaca empat puluh sembilan." },
+            { judul: "Nilai Tempat Puluhan & Satuan", isi: "Angka di sebelah kiri menempati puluhan (bernilai kelipatan 10), sedangkan angka di sebelah kanan menempati satuan." }
+          ],
+          cara_biasa_judul: "Menghitung Semua Benda Satu per Satu",
+          cara_biasa_isi: "Menghitung benda dari angka 1 terus berurutan sampai benda terakhir untuk mengetahui jumlah totalnya.",
+          cara_cepat_judul: "Trik Bundel 10 (Puluhan Dulu, Baru Satuan)",
+          cara_cepat_isi: "Kelompokkan benda menjadi ikatan berisi 10. Hitung jumlah ikatannya sebagai angka depan (puluhan), lalu tulis sisanya sebagai angka belakang (satuan)!",
+          visual_type: "flashcard_grid",
+          visual_cards: [
+            { icon: "2️⃣5️⃣", label: "25 = 20 + 5", sub: "2 Puluhan 5 Satuan" },
+            { icon: "3️⃣8️⃣", label: "38 = 30 + 8", sub: "3 Puluhan 8 Satuan" },
+            { icon: "⚖️", label: "42 > 39", sub: "4 Puluhan > 3 Puluhan" },
+            { icon: "🔢", label: "21 - 50", sub: "Urutan Maju & Mundur" }
+          ],
+          visual_caption: "Ketuk kartu di bawah untuk memahami nilai tempat puluhan dan satuan sampai 50!",
+          video_judul: "Matematika Kelas 2 Bab 1: Membilang Sampai dengan 50",
+          video_durasi: "5 Menit • Hemat Data",
+          video_url: "https://www.youtube.com/results?search_query=matematika+kelas+2+kurikulum+merdeka+bab+1+membilang+sampai+50"
+        },
+        {
+          id: "JAR2-S1-01",
+          semester: 1,
+          mapel: "Jarimatika",
+          bab: "Level 5: Formasi Gabungan Puluhan & Satuan (11-99)",
+          deskripsi: "Menggabungkan tangan kiri (puluhan) dan tangan kanan (satuan) secara bersamaan untuk membaca bilangan 11 sampai 99.",
+          ringkasan_intro: "Pada Jarimatika level lanjut, kedua tangan bekerja sama! Tangan KIRI menunjukkan nilai PULUHAN (10-90), dan tangan KANAN menunjukkan nilai SATUAN (1-9).",
+          poin_penting: [
+            { judul: "Aturan Dua Tangan", isi: "Selalu baca tangan KIRI terlebih dahulu sebagai puluhan, lalu diikuti tangan KANAN sebagai satuan." },
+            { judul: "Contoh Formasi Gabungan", isi: "Angka 36: Tangan kiri buka 3 jari biasa (30), tangan kanan buka Jempol + Telunjuk (6)." }
+          ],
+          cara_biasa_judul: "Menghitung Puluhan dan Satuan Terpisah",
+          cara_biasa_isi: "Menghitung jari tangan kiri dulu, mencatat hasilnya, lalu menghitung jari tangan kanan.",
+          cara_cepat_judul: "Trik Baca Kiri-Kanan Seperti Menulis Angka",
+          cara_cepat_isi: "Lihat tangan KIRI untuk angka depan, lihat tangan KANAN untuk angka belakang! Kiri buka 4, Kanan buka 2 -> langsung sebut 42!",
+          visual_type: "jarimatika_tens",
+          visual_caption: "Klik angka puluhan di bawah untuk melatih formasi tangan kiri!",
+          video_judul: "Jarimatika Level 5: Membaca Bilangan 11 sampai 99 Dua Tangan",
+          video_durasi: "5 Menit • Hemat Data",
+          video_url: "https://www.youtube.com/results?search_query=jarimatika+puluhan+dan+satuan+11+sampai+99"
+        },
+        {
+          id: "BIN2-S1-01",
+          semester: 1,
+          mapel: "Bahasa Indonesia",
+          bab: "Bab 1: Mengenal Perasaan",
+          deskripsi: "Mengenali berbagai ekspresi perasaan, serta menggunakan huruf kapital dan tanda titik pada kalimat.",
+          ringkasan_intro: "Setiap manusia memiliki perasaan seperti senang, sedih, marah, takut, dan terkejut. Dalam menulis cerita, gunakan huruf kapital di awal kalimat dan nama orang, serta akhiri dengan tanda titik (.).",
+          poin_penting: [
+            { judul: "Penggunaan Huruf Kapital", isi: "Huruf besar digunakan pada huruf pertama awal kalimat dan huruf pertama nama orang (contoh: Rina, Budi)." },
+            { judul: "Penggunaan Tanda Titik (.)", isi: "Tanda titik diletakkan di akhir setiap kalimat berita atau pernyataan." }
+          ],
+          cara_biasa_judul: "Memeriksa Kalimat Kata demi Kata",
+          cara_biasa_isi: "Membaca kalimat dari awal hingga akhir untuk mencari huruf besar dan tanda baca.",
+          cara_cepat_judul: "Trik 'DEPAN-NAMA-TITIK'",
+          cara_cepat_isi: "Cek 3 hal saja: 1) Huruf DEPAN kalimat wajib Kapital, 2) Awal NAMA orang wajib Kapital, 3) Ujung kalimat berita wajib TITIK (.)!",
+          visual_type: "flashcard_grid",
+          visual_cards: [
+            { icon: "😄", label: "Senang", sub: "Tersenyum Cerah" },
+            { icon: "😢", label: "Sedih", sub: "Menangis / Murung" },
+            { icon: "😠", label: "Marah", sub: "Alis Mengerut" },
+            { icon: "🔠", label: "Kapital & Titik", sub: "Budi bermain bola." }
+          ],
+          visual_caption: "Ketuk kartu perasaan dan aturan tanda baca di bawah!",
+          video_judul: "Bahasa Indonesia Kelas 2 Bab 1: Mengenal Perasaan",
+          video_durasi: "5 Menit • Hemat Data",
+          video_url: "https://www.youtube.com/results?search_query=bahasa+indonesia+kelas+2+kurikulum+merdeka+bab+1+mengenal+perasaan"
+        },
+        {
+          id: "PPKN2-S1-01",
+          semester: 1,
+          mapel: "Pendidikan Pancasila",
+          bab: "Bab 1: Aku Patuh Aturan",
+          deskripsi: "Mengenal berbagai aturan di rumah dan di sekolah, manfaat mematuhi aturan, serta akibat melanggar aturan.",
+          ringkasan_intro: "Aturan adalah tata tertib yang harus ditaati oleh semua anggota keluarga di rumah maupun warga sekolah agar kehidupan menjadi tertib, aman, dan nyaman.",
+          poin_penting: [
+            { judul: "Aturan di Rumah", isi: "Merapikan tempat tidur, berpamitan sebelum pergi, belajar tepat waktu, dan meletakkan sepatu di rak." },
+            { judul: "Aturan di Sekolah", isi: "Datang tepat waktu, memakai seragam rapi, mendengarkan guru saat menjelaskan, dan melaksanakan piket kelas." }
+          ],
+          cara_biasa_judul: "Membedakan Tempat Berlakunya Aturan",
+          cara_biasa_isi: "Membaca contoh perilaku lalu menentukan apakah dilakukan di rumah atau di sekolah.",
+          cara_cepat_judul: "Trik Cek Lokasi: Keluarga (Rumah) vs Kelas (Sekolah)",
+          cara_cepat_isi: "Ada kata orang tua/adik/tidur = Aturan RUMAH. Ada kata guru/seragam/upacara/piket = Aturan SEKOLAH!",
+          visual_type: "flashcard_grid",
+          visual_cards: [
+            { icon: "🏠", label: "Aturan di Rumah", sub: "Pamit & Rapikan Kamar" },
+            { icon: "🏫", label: "Aturan di Sekolah", sub: "Seragam Rapi & Piket" },
+            { icon: "😊", label: "Manfaat Patuh", sub: "Tertib, Aman, Nyaman" },
+            { icon: "⚠️", label: "Akibat Melanggar", sub: "Kacau & Kena Sanksi" }
+          ],
+          visual_caption: "Ketuk kartu aturan di rumah dan di sekolah di bawah!",
+          video_judul: "Pendidikan Pancasila Kelas 2 Bab 1: Aku Patuh Aturan",
+          video_durasi: "5 Menit • Hemat Data",
+          video_url: "https://www.youtube.com/results?search_query=pendidikan+pancasila+kelas+2+kurikulum+merdeka+bab+1+aku+patuh+aturan"
+        },
+        {
+          id: "MAT2-S2-01",
+          semester: 2,
+          mapel: "Matematika",
+          bab: "Bab 5: Pecahan (Setengah dan Seperempat)",
+          deskripsi: "Mengenal pecahan setengah (1/2) dan seperempat (1/4) dari benda utuh maupun sekumpulan benda.",
+          ringkasan_intro: "Pecahan terjadi ketika satu benda utuh dibagi menjadi beberapa bagian yang sama besar. Dibagi 2 sama besar bernilai setengah (1/2), dibagi 4 sama besar bernilai seperempat (1/4).",
+          poin_penting: [
+            { judul: "Setengah (1/2)", isi: "1 benda dibagi 2 bagian sama besar, atau membagi kumpulan benda menjadi 2 kelompok sama banyak." },
+            { judul: "Seperempat (1/4)", isi: "1 benda dibagi 4 bagian sama besar, atau membagi kumpulan benda menjadi 4 kelompok sama banyak." }
+          ],
+          cara_biasa_judul: "Memotong dan Menghitung Bagian Gambar",
+          cara_biasa_isi: "Menghitung jumlah seluruh potongan sama besar sebagai penyebut di bagian bawah.",
+          cara_cepat_judul: "Trik Lipat Dua & Lipat Empat",
+          cara_cepat_isi: "Bagi 2 sama rata = Setengah (1/2). Bagi 2 lalu bagi 2 lagi (jadi 4 bagian sama rata) = Seperempat (1/4)!",
+          visual_type: "flashcard_grid",
+          visual_cards: [
+            { icon: "🍕", label: "Utuh (1)", sub: "Belum Dipotong" },
+            { icon: "🌓", label: "Setengah (1/2)", sub: "Bagi 2 Sama Besar" },
+            { icon: "🍰", label: "Seperempat (1/4)", sub: "Bagi 4 Sama Besar" },
+            { icon: "⚠️", label: "Bukan Pecahan", sub: "Potongan Tidak Sama" }
+          ],
+          visual_caption: "Ketuk kartu pecahan di bawah untuk membedakan 1/2 dan 1/4!",
+          video_judul: "Matematika Kelas 2 Bab 5: Mengenal Pecahan 1/2 dan 1/4",
+          video_durasi: "5 Menit • Hemat Data",
+          video_url: "https://www.youtube.com/results?search_query=matematika+kelas+2+kurikulum+merdeka+bab+5+pecahan"
+        }
+      ],
+      soal: [
+        {
+          id: "Q-MAT2-01-001",
+          materi_id: "MAT2-S1-01",
+          question: "Rina mengumpulkan 36 stiker bintang. Cara membaca bilangan 36 yang benar adalah...",
+          correct_answer: "tiga puluh enam",
+          wrong_answer_1: "enam puluh tiga",
+          wrong_answer_2: "tiga puluh lima",
+          wrong_answer_3: "empat puluh enam",
+          explanation_normal: "Angka 3 di depan dibaca 'tiga puluh' dan angka 6 di belakang dibaca 'enam'.",
+          explanation_fast_trick: "Baca angka depan sebagai puluhan (30) lalu tambah angka belakang (6): tiga puluh enam!"
+        },
+        {
+          id: "Q-JAR2-01-001",
+          materi_id: "JAR2-S1-01",
+          question: "Pada Jarimatika dua tangan, tangan KIRI menunjukkan nilai puluhan dan tangan KANAN menunjukkan nilai...",
+          correct_answer: "Satuan (1 sampai 9)",
+          wrong_answer_1: "Ratusan (100 sampai 900)",
+          wrong_answer_2: "Puluhan (10 sampai 90)",
+          wrong_answer_3: "Ribuan",
+          explanation_normal: "Tangan kiri mewakili nilai tempat puluhan, sedangkan tangan kanan mewakili nilai tempat satuan.",
+          explanation_fast_trick: "Ingat: KIRI = Puluhan (depan), KANAN = Satuan (belakang)!"
+        },
+        {
+          id: "Q-BIN2-01-001",
+          materi_id: "BIN2-S1-01",
+          question: "Manakah penulisan kalimat berikut yang menggunakan huruf kapital dan tanda titik dengan benar?",
+          correct_answer: "Rina bermain di taman.",
+          wrong_answer_1: "rina bermain di taman.",
+          wrong_answer_2: "Rina bermain di Taman",
+          wrong_answer_3: "rina bermain di Taman?",
+          explanation_normal: "Huruf R pada nama Rina di awal kalimat menggunakan huruf kapital dan kalimat berita diakhiri tanda titik (.).",
+          explanation_fast_trick: "Cek DEPAN-NAMA-TITIK: 'Rina' huruf besar di depan, diakhiri titik (.)!"
+        },
+        {
+          id: "Q-PPKN2-01-001",
+          materi_id: "PPKN2-S1-01",
+          question: "Manakah yang merupakan contoh mematuhi aturan di sekolah?",
+          correct_answer: "Datang ke sekolah tepat waktu dan memakai seragam rapi",
+          wrong_answer_1: "Merapikan tempat tidur setelah bangun pagi",
+          wrong_answer_2: "Menonton televisi sampai larut malam",
+          wrong_answer_3: "Mencoret-coret meja kelas",
+          explanation_normal: "Datang tepat waktu dan berseragam rapi adalah tata tertib yang berlaku di lingkungan sekolah.",
+          explanation_fast_trick: "Cari kegiatan yang dilakukan di lingkungan sekolah bersama guru dan teman!"
+        },
+        {
+          id: "Q-MAT2-05-001",
+          materi_id: "MAT2-S2-01",
+          question: "Ibu memotong sebuah roti tawar menjadi 2 bagian yang sama besar. Setiap bagian menyatakan pecahan...",
+          correct_answer: "setengah (1/2)",
+          wrong_answer_1: "seperempat (1/4)",
+          wrong_answer_2: "sepertiga (1/3)",
+          wrong_answer_3: "dua utuh (2)",
+          explanation_normal: "Satu benda utuh yang dibagi menjadi 2 bagian sama besar menghasilkan pecahan setengah (1/2).",
+          explanation_fast_trick: "Bagi 2 sama besar = setengah (1/2)!"
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 4. STATE APLIKASI & STORAGE MANAGER (OFFLINE-FIRST)
+    // =========================================================================
+    let appData = { config: { ...APP_CONFIG }, users: [], materi: [], soal: [] };
+    let currentUser = null; // { username, nama }
+    let progressData = {}; // { [materi_id]: { completed: true, highScore: 100, answeredCount: 0, correctCount: 0, masteredIds: [] }, _daily: { 'YYYY-MM-DD': count } }
+    let currentSemester = 1;
+    let currentMapelFilter = "Semua";
+    let pantauMapelFilter = "Semua";
+    let activeLesson = null;
+    let quizState = { questions: [], index: 0, score: 0, answered: false };
+    let pinInputBuffer = "";
+    let deferredInstallPrompt = null;
+
+    function getValidUsers() {
+      const source = Array.isArray(appData.users) && appData.users.length > 0
+        ? appData.users
+        : DEFAULT_DATA.users;
+      return source.filter(u => String(u.status || 'AKTIF').trim().toUpperCase() === 'AKTIF');
+    }
+
+    function checkAuthSession() {
+      const loginScreen = document.getElementById('login-screen');
+      try {
+        const rawSession = localStorage.getItem(getStorageKey('session_user'));
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          const validUsers = getValidUsers();
+          const stillValid = validUsers.find(
+            u => String(u.username || '').trim().toLowerCase() === String(parsed.username || '').trim().toLowerCase()
+          );
+          if (stillValid) {
+            currentUser = {
+              username: String(stillValid.username).trim(),
+              nama: String(stillValid.nama || stillValid.username).trim()
+            };
+            if (loginScreen) loginScreen.classList.add('hidden');
+            updateUserHeaderGreeting();
+            loadUserProgress();
+            return;
+          }
+        }
+      } catch (e) {
+        currentUser = null;
+      }
+
+      currentUser = null;
+      pinInputBuffer = "";
+      renderPinDots();
+      if (loginScreen) loginScreen.classList.remove('hidden');
+    }
+
+    function updateUserHeaderGreeting() {
+      const heroNameEl = document.getElementById('hero-student-name');
+      const subEl = document.getElementById('app-subtitle');
+      if (heroNameEl) {
+        heroNameEl.textContent = currentUser ? currentUser.nama : "Siswa Kelas 2";
+      }
+      if (subEl) {
+        subEl.textContent = "Buku Lengkap • Offline-First";
+      }
+    }
+
+    function openPantauView(selectedMapel) {
+      if (typeof selectedMapel === 'string') {
+        pantauMapelFilter = selectedMapel;
+      } else {
+        pantauMapelFilter = "Semua";
+      }
+
+      activeLesson = null;
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-lesson').classList.add('hidden');
+      document.getElementById('view-pantau').classList.remove('hidden');
+      document.getElementById('btn-back').classList.remove('hidden');
+
+      renderPantauView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPantauMapelFilter(mapel) {
+      pantauMapelFilter = mapel;
+      renderPantauView();
+    }
+
+    function renderPantauView() {
+      const nameEl = document.getElementById('pantau-student-name');
+      if (nameEl) {
+        nameEl.textContent = currentUser ? currentUser.nama : 'Siswa Kelas 2';
+      }
+
+      const allMateri = appData.materi || [];
+      const allSoal = appData.soal || [];
+      const mapelList = ["Semua", ...new Set(allMateri.map(m => m.mapel))];
+
+      // 1. Render Pills Mapel
+      const pillsEl = document.getElementById('pantau-mapel-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = mapelList.map(m => {
+          const active = pantauMapelFilter === m;
+          const theme = m === "Semua" ? { icon: "✨" } : getMapelTheme(m);
+          const label = m === "Semua" ? "Semua Mapel" : m;
+          return `
+            <button onclick="setPantauMapelFilter('${m}')" class="touch-target shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition border flex items-center gap-2 ${active ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+              <span>${theme.icon}</span>
+              <span>${label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Filter materi sesuai tab mapel aktif
+      const scopedMateri = pantauMapelFilter === "Semua"
+        ? allMateri
+        : allMateri.filter(m => m.mapel === pantauMapelFilter);
+
+      // Hitung metrik statistik
+      let babSelesaiCount = 0;
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      let totalSoalScope = 0;
+      let masteredSoalCount = 0;
+      const perluDiulangList = [];
+
+      scopedMateri.forEach(bab => {
+        const prog = progressData[bab.id] || {};
+        const babSoalList = allSoal.filter(s => s.materi_id === bab.id);
+        const babSoalTotal = babSoalList.length;
+        totalSoalScope += babSoalTotal;
+
+        const masteredIds = Array.isArray(prog.masteredIds) ? prog.masteredIds : [];
+        const masteredInBab = babSoalTotal > 0
+          ? Math.min(babSoalTotal, masteredIds.length > 0 ? masteredIds.length : (prog.completed ? Math.round(((prog.highScore || 0) / 100) * babSoalTotal) : 0))
+          : 0;
+        masteredSoalCount += masteredInBab;
+
+        const ans = Number(prog.answeredCount) || (prog.completed ? Math.min(babSoalTotal, Number(APP_CONFIG.quiz_limit) || 10) : 0);
+        const cor = Number(prog.correctCount) || (prog.completed ? Math.round(((prog.highScore || 0) / 100) * ans) : 0);
+        totalAnswered += ans;
+        totalCorrect += cor;
+
+        const acc = ans > 0 ? Math.round((cor / ans) * 100) : (prog.completed ? (prog.highScore || 0) : 0);
+        if (prog.completed && acc >= 70) {
+          babSelesaiCount++;
+        }
+        if (ans >= 5 && acc < 70) {
+          perluDiulangList.push({ bab, acc, ans });
+        }
+      });
+
+      const overallAccuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+      // 2. Render 4 Kartu Statistik (2x2 Grid)
+      const statsEl = document.getElementById('pantau-stats-grid');
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow">
+            <div class="text-2xl sm:text-3xl font-black text-slate-800">${babSelesaiCount}/${scopedMateri.length}</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-500 mt-1">Bab selesai</div>
+          </div>
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow">
+            <div class="text-2xl sm:text-3xl font-black text-slate-800">${overallAccuracy}%</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-500 mt-1">Akurasi (${totalAnswered} jawaban)</div>
+          </div>
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow">
+            <div class="text-2xl sm:text-3xl font-black text-slate-800">${masteredSoalCount}/${totalSoalScope}</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-500 mt-1">Soal dikuasai</div>
+          </div>
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow">
+            <div class="text-2xl sm:text-3xl font-black ${perluDiulangList.length > 0 ? 'text-amber-600' : 'text-slate-800'}">${perluDiulangList.length}</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-500 mt-1">Bab perlu diulang</div>
+          </div>
+        `;
+      }
+
+      // 3. Render Grafik Harian (hanya untuk Semua Mapel)
+      const dailyEl = document.getElementById('pantau-daily-section');
+      if (dailyEl) {
+        if (pantauMapelFilter !== "Semua") {
+          dailyEl.innerHTML = `<p class="text-xs font-bold text-slate-400 px-1">Grafik harian hanya tersedia untuk Semua Mapel.</p>`;
+        } else {
+          const dailyMap = (progressData && progressData._daily) || {};
+          const days = [];
+          const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+          for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const key = d.toISOString().slice(0, 10);
+            days.push({ label: dayNames[d.getDay()], count: Number(dailyMap[key]) || 0 });
+          }
+          const maxCount = Math.max(10, ...days.map(x => x.count));
+          dailyEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-800">📅 Aktivitas Latihan 7 Hari Terakhir</h3>
+                <span class="text-xs font-bold text-teal-700">${days.reduce((a, b) => a + b.count, 0)} soal dijawab</span>
+              </div>
+              <div class="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+                ${days.map(d => {
+                  const hPct = d.count > 0 ? Math.max(16, Math.round((d.count / maxCount) * 100)) : 8;
+                  return `
+                    <div class="flex flex-col items-center gap-1 h-full justify-end">
+                      <span class="text-[10px] font-extrabold text-slate-500">${d.count > 0 ? d.count : ''}</span>
+                      <div class="w-full max-w-[28px] rounded-t-lg ${d.count > 0 ? 'bg-teal-500' : 'bg-slate-100'}" style="height: ${hPct}%"></div>
+                      <span class="text-[11px] font-bold text-slate-500">${d.label}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 4. Render Kartu Perlu Diulang
+      const repeatEl = document.getElementById('pantau-repeat-card');
+      if (repeatEl) {
+        if (perluDiulangList.length === 0) {
+          repeatEl.innerHTML = `
+            <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-2">
+              <span>⚠️</span><span>Perlu diulang</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 font-semibold">Belum cukup jawaban. Mulai latihan dulu, minimal 5 soal per bab.</p>
+          `;
+        } else {
+          repeatEl.innerHTML = `
+            <h3 class="text-sm sm:text-base font-black text-amber-800 flex items-center gap-2">
+              <span>⚠️</span><span>Perlu diulang (${perluDiulangList.length} Bab)</span>
+            </h3>
+            <div class="space-y-2 pt-1">
+              ${perluDiulangList.map(item => `
+                <div onclick="openLesson('${item.bab.id}')" class="cursor-pointer flex items-center justify-between gap-2 p-3 rounded-2xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 transition">
+                  <div>
+                    <div class="text-xs font-extrabold text-amber-800">${item.bab.mapel}</div>
+                    <div class="text-sm font-black text-slate-800">${item.bab.bab}</div>
+                  </div>
+                  <span class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-xl bg-white text-rose-700 border border-rose-200">Akurasi ${item.acc}% →</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      // 5. Render Rincian Bab Per Mapel (Setiap baris bab bisa diklik untuk langsung belajar!)
+      const chaptersContainer = document.getElementById('pantau-chapters-container');
+      if (chaptersContainer) {
+        const groupedMapels = pantauMapelFilter === "Semua"
+          ? [...new Set(allMateri.map(m => m.mapel))]
+          : [pantauMapelFilter];
+
+        chaptersContainer.innerHTML = groupedMapels.map(mapelName => {
+          const theme = getMapelTheme(mapelName);
+          const babs = allMateri.filter(m => m.mapel === mapelName);
+          if (babs.length === 0) return '';
+
+          return `
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 card-shadow space-y-4">
+              <div class="flex items-center gap-2 pb-1">
+                <span class="text-xl">${theme.icon}</span>
+                <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800">${mapelName}</h3>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${babs.map(bab => {
+                  const prog = progressData[bab.id] || {};
+                  const babSoalTotal = allSoal.filter(s => s.materi_id === bab.id).length;
+                  const masteredIds = Array.isArray(prog.masteredIds) ? prog.masteredIds : [];
+                  const masteredCount = babSoalTotal > 0
+                    ? Math.min(babSoalTotal, masteredIds.length > 0 ? masteredIds.length : (prog.completed ? Math.round(((prog.highScore || 0) / 100) * babSoalTotal) : 0))
+                    : 0;
+                  const pct = babSoalTotal > 0 ? Math.round((masteredCount / babSoalTotal) * 100) : 0;
+
+                  let statusChip = `<span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 flex items-center gap-1">📊 Belum dicoba</span>`;
+                  if (prog.completed) {
+                    if ((prog.highScore || 0) >= 70) {
+                      statusChip = `<span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">✅ Skor ${prog.highScore}%</span>`;
+                    } else {
+                      statusChip = `<span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">⚠️ Skor ${prog.highScore}%</span>`;
+                    }
+                  }
+
+                  return `
+                    <div onclick="openLesson('${bab.id}')" class="cursor-pointer py-3.5 first:pt-1 last:pb-1 hover:bg-slate-50/80 -mx-2 px-2 rounded-2xl transition group">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="text-sm sm:text-base font-extrabold text-slate-800 group-hover:text-teal-700 transition">${bab.bab}</div>
+                        ${statusChip}
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+                        <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                      </div>
+                      <div class="flex items-center justify-between text-xs font-bold text-slate-400 mt-1.5">
+                        <span>${masteredCount}/${babSoalTotal} soal dikuasai</span>
+                        <span class="text-teal-700 opacity-0 group-hover:opacity-100 transition">Buka Bab →</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function getProgressStorageKey() {
+      const uname = currentUser ? currentUser.username.toLowerCase().replace(/[^a-z0-9_-]/g, '') : 'guest';
+      return getStorageKey(`progress_${uname}`);
+    }
+
+    function loadUserProgress() {
+      try {
+        const progRaw = localStorage.getItem(getProgressStorageKey());
+        progressData = progRaw ? JSON.parse(progRaw) : {};
+      } catch (e) {
+        progressData = {};
+      }
+      renderHome();
+    }
+
+    function renderPinDots() {
+      const dotsEl = document.getElementById('pin-dots');
+      const previewEl = document.getElementById('login-pin-preview');
+      const maxLen = Math.max(4, pinInputBuffer.length);
+      if (previewEl) previewEl.textContent = `${pinInputBuffer.length} digit`;
+      if (!dotsEl) return;
+      dotsEl.innerHTML = Array.from({ length: maxLen }, (_, i) => {
+        const filled = i < pinInputBuffer.length;
+        return `<span class="w-4 h-4 rounded-full transition ${filled ? 'bg-teal-600 scale-110' : 'bg-slate-200'}"></span>`;
+      }).join('');
+    }
+
+    function pressPin(digit) {
+      const errEl = document.getElementById('login-error');
+      if (errEl) errEl.classList.add('hidden');
+
+      if (pinInputBuffer.length < 8) {
+        pinInputBuffer += digit;
+        renderPinDots();
+      }
+    }
+
+    function backspacePin() {
+      pinInputBuffer = pinInputBuffer.slice(0, -1);
+      renderPinDots();
+    }
+
+    function clearPin() {
+      pinInputBuffer = "";
+      const errEl = document.getElementById('login-error');
+      if (errEl) errEl.classList.add('hidden');
+      renderPinDots();
+    }
+
+    function submitLogin() {
+      const inputEl = document.getElementById('login-username');
+      const errEl = document.getElementById('login-error');
+      const uname = (inputEl ? inputEl.value : "").trim().toLowerCase();
+      const pin = pinInputBuffer.trim();
+
+      if (!uname || !pin) {
+        if (errEl) {
+          errEl.textContent = "Isi Username dan PIN terlebih dahulu ya!";
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const validUsers = getValidUsers();
+      const matched = validUsers.find(u =>
+        String(u.username || "").trim().toLowerCase() === uname &&
+        String(u.pin || "").trim() === pin
+      );
+
+      if (matched) {
+        currentUser = {
+          username: String(matched.username).trim(),
+          nama: String(matched.nama || matched.username).trim()
+        };
+        localStorage.setItem(getStorageKey('session_user'), JSON.stringify(currentUser));
+        document.getElementById('login-screen').classList.add('hidden');
+        pinInputBuffer = "";
+        updateUserHeaderGreeting();
+        loadUserProgress();
+        showToast(`Selamat belajar, ${currentUser.nama}!`);
+      } else {
+        if (errEl) {
+          errEl.textContent = "Username atau PIN salah / akun belum aktif!";
+          errEl.classList.remove('hidden');
+        }
+        pinInputBuffer = "";
+        renderPinDots();
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(getStorageKey('session_user'));
+      currentUser = null;
+      goHome();
+      checkAuthSession();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('btn-install');
+      if (installBtn) {
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      }
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) {
+        showToast("Buka menu browser (⋮ / Bagikan) lalu pilih 'Tambahkan ke Layar Utama'.");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        const installBtn = document.getElementById('btn-install');
+        if (installBtn) installBtn.classList.add('hidden');
+        showToast("Aplikasi sedang di-install ke perangkatmu!");
+      }
+      deferredInstallPrompt = null;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function initApp() {
+      // 1. Muat dari localStorage dalam 0 detik
+      try {
+        const cachedRaw = localStorage.getItem(getStorageKey('content'));
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw);
+          if (parsed && Array.isArray(parsed.materi) && parsed.materi.length > 0) {
+            appData = {
+              config: parsed.config || DEFAULT_DATA.config,
+              users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : DEFAULT_DATA.users,
+              materi: parsed.materi,
+              soal: Array.isArray(parsed.soal) ? parsed.soal : []
+            };
+            if (parsed.config) applyAppConfig(parsed.config);
+          } else {
+            appData = DEFAULT_DATA;
+            applyAppConfig(DEFAULT_DATA.config);
+          }
+        } else {
+          appData = DEFAULT_DATA;
+          applyAppConfig(DEFAULT_DATA.config);
+        }
+      } catch (e) {
+        appData = DEFAULT_DATA;
+        applyAppConfig(DEFAULT_DATA.config);
+      }
+
+      checkAuthSession();
+      renderHome();
+
+      // 2. Sinkronisasi latar belakang ke Google Apps Script (timeout 4 detik)
+      if (API_URL && API_URL.trim() !== "") {
+        syncFromServer(false);
+      } else {
+        updateSyncBadge("Siap Offline", "emerald");
+      }
+    }
+
+    function updateSyncBadge(text, color) {
+      const el = document.getElementById('sync-status');
+      const loginInfo = document.getElementById('login-sync-info');
+      if (loginInfo) loginInfo.textContent = text;
+      if (!el) return;
+      const dotColor = color === 'teal' ? 'bg-teal-500 animate-ping' : (color === 'amber' ? 'bg-amber-500' : 'bg-emerald-500');
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span> ${text}`;
+    }
+
+    // Kotak pesan non-blocking pengganti alert()
+    function showToast(msg) {
+      let toast = document.getElementById('app-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'app-toast';
+        toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-lg max-w-xs sm:max-w-md text-center transition-opacity duration-300';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 3200);
+    }
+
+    async function syncFromServer(isManual = false) {
+      if (!API_URL || API_URL.trim() === "") {
+        if (isManual) showToast("API_URL belum diisi. Akun demo offline: user 'siswa2', PIN '2222'.");
+        return;
+      }
+
+      const icon = document.getElementById('icon-sync');
+      if (icon) icon.classList.add('animate-spin');
+      updateSyncBadge("Menyinkronkan...", "teal");
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000); // Maksimal 4 detik
+
+      try {
+        const res = await fetch(API_URL, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        const json = await res.json();
+
+        if (json && Array.isArray(json.materi) && json.materi.length > 0) {
+          // Terapkan config dari Google Sheets lebih dulu agar storage_prefix akurat
+          if (json.config) applyAppConfig(json.config);
+          appData = {
+            config: json.config || APP_CONFIG,
+            users: Array.isArray(json.users) && json.users.length > 0 ? json.users : (appData.users || DEFAULT_DATA.users),
+            materi: json.materi,
+            soal: Array.isArray(json.soal) ? json.soal : []
+          };
+          localStorage.setItem(getStorageKey('content'), JSON.stringify(appData));
+          localStorage.setItem(getStorageKey('last_sync'), new Date().toISOString());
+          checkAuthSession();
+          renderHome();
+          updateSyncBadge("Tersinkronisasi", "emerald");
+          if (isManual) showToast("Data akun, materi & soal berhasil diperbarui!");
+        } else {
+          updateSyncBadge("Mode Offline", "amber");
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+        updateSyncBadge("Mode Offline", "emerald");
+        if (isManual) showToast("Gagal terhubung ke server. Tetap berjalan dalam mode offline.");
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function manualSync() {
+      syncFromServer(true);
+    }
+
+    // =========================================================================
+    // 5. NAVIGASI BERANDA & FILTER SEMESTER / MAPEL
+    // =========================================================================
+    function setSemester(sem) {
+      currentSemester = sem;
+      currentMapelFilter = "Semua";
+      const t1 = document.getElementById('tab-sem-1');
+      const t2 = document.getElementById('tab-sem-2');
+      if (sem === 1) {
+        t1.className = "touch-target rounded-3xl p-4 text-left transition flex items-center gap-3.5 bg-amber-50/90 border-2 border-amber-400 card-shadow";
+        t2.className = "touch-target rounded-3xl p-4 text-left transition flex items-center gap-3.5 bg-white border-2 border-slate-200/80 hover:border-teal-300 card-shadow";
+      } else {
+        t2.className = "touch-target rounded-3xl p-4 text-left transition flex items-center gap-3.5 bg-amber-50/90 border-2 border-amber-400 card-shadow";
+        t1.className = "touch-target rounded-3xl p-4 text-left transition flex items-center gap-3.5 bg-white border-2 border-slate-200/80 hover:border-teal-300 card-shadow";
+      }
+      renderHome();
+    }
+
+    function setMapelFilter(mapel) {
+      currentMapelFilter = mapel;
+      renderHome();
+    }
+
+    function getMapelTheme(mapel) {
+      const m = (mapel || "").toLowerCase();
+      if (m.includes("matematika")) return { icon: "🔢", bg: "bg-teal-50", border: "border-teal-200", badge: "bg-teal-100 text-teal-800" };
+      if (m.includes("jarimatika")) return { icon: "🖐️", bg: "bg-orange-50", border: "border-orange-200", badge: "bg-orange-100 text-orange-800" };
+      if (m.includes("pancasila")) return { icon: "🦅", bg: "bg-rose-50", border: "border-rose-200", badge: "bg-rose-100 text-rose-800" };
+      if (m.includes("indonesia")) return { icon: "📚", bg: "bg-emerald-50", border: "border-emerald-200", badge: "bg-emerald-100 text-emerald-800" };
+      if (m.includes("agama") || m.includes("pai")) return { icon: "🕌", bg: "bg-cyan-50", border: "border-cyan-200", badge: "bg-cyan-100 text-cyan-800" };
+      if (m.includes("inggris")) return { icon: "🌐", bg: "bg-violet-50", border: "border-violet-200", badge: "bg-violet-100 text-violet-800" };
+      return { icon: "📘", bg: "bg-slate-50", border: "border-slate-200", badge: "bg-slate-100 text-slate-800" };
+    }
+
+    function renderHome() {
+      const allMateri = appData.materi || [];
+      const sem1Materi = allMateri.filter(item => Number(item.semester || 1) === 1);
+      const sem2Materi = allMateri.filter(item => Number(item.semester || 1) === 2);
+      const completedTotal = allMateri.filter(m => progressData[m.id] && progressData[m.id].completed).length;
+
+      const heroCounterEl = document.getElementById('hero-bab-counter');
+      const sem1CountEl = document.getElementById('sem-1-count');
+      const sem2CountEl = document.getElementById('sem-2-count');
+      if (heroCounterEl) heroCounterEl.textContent = `${completedTotal} / ${allMateri.length}`;
+      if (sem1CountEl) sem1CountEl.textContent = `Ganjil • ${sem1Materi.length} Bab`;
+      if (sem2CountEl) sem2CountEl.textContent = `Genap • ${sem2Materi.length} Bab`;
+
+      const semMateri = currentSemester === 1 ? sem1Materi : sem2Materi;
+      const mapelList = ["Semua", ...new Set(semMateri.map(m => m.mapel))];
+
+      // Render Pills
+      const pillsEl = document.getElementById('mapel-pills');
+      pillsEl.innerHTML = mapelList.map(m => {
+        const active = currentMapelFilter === m;
+        return `<button onclick="setMapelFilter('${m}')" class="touch-target shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition border ${active ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${m}</button>`;
+      }).join('');
+
+      // Render Chapters
+      const filtered = currentMapelFilter === "Semua" ? semMateri : semMateri.filter(m => m.mapel === currentMapelFilter);
+      const listEl = document.getElementById('chapter-list');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200"><p class="text-slate-500 font-bold">Belum ada materi di semester ini.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(bab => {
+        const theme = getMapelTheme(bab.mapel);
+        const prog = progressData[bab.id];
+        const soalCount = appData.soal.filter(s => s.materi_id === bab.id).length;
+
+        let statusBadge = `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/80 text-slate-500 border border-slate-200/70">Belum Dipelajari</span>`;
+        if (prog && prog.completed) {
+          statusBadge = `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✅ Skor Tertinggi: ${prog.highScore}%</span>`;
+        }
+
+        return `
+          <div onclick="openLesson('${bab.id}')" class="cursor-pointer rounded-3xl p-4 sm:p-5 border-2 ${theme.border} ${theme.bg} card-shadow hover:brightness-[0.98] active:scale-[0.99] transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${theme.icon}</span>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${theme.badge}">${bab.mapel}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-800 mt-3 leading-snug">${bab.bab}</h3>
+            <p class="text-sm text-slate-600 mt-1 line-clamp-2">${bab.deskripsi || ''}</p>
+            <div class="mt-3.5 pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs font-extrabold text-teal-700">
+              <span>📖 Ringkasan • ⚡ Trik • 🎨 Visual • 🎯 ${soalCount} Soal</span>
+              <span>Mulai Belajar →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function goHome() {
+      activeLesson = null;
+      document.getElementById('view-pantau').classList.add('hidden');
+      document.getElementById('view-lesson').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('btn-back').classList.add('hidden');
+      renderHome();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. HALAMAN BELAJAR (4 TAB)
+    // =========================================================================
+    function openLesson(id) {
+      const found = appData.materi.find(m => m.id === id);
+      if (!found) return;
+      activeLesson = found;
+
+      document.getElementById('view-pantau').classList.add('hidden');
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-lesson').classList.remove('hidden');
+      document.getElementById('btn-back').classList.remove('hidden');
+
+      document.getElementById('lesson-mapel-badge').textContent = found.mapel;
+      document.getElementById('lesson-sem-badge').textContent = `Semester ${found.semester || 1}`;
+      document.getElementById('lesson-title').textContent = found.bab;
+      document.getElementById('lesson-desc').textContent = found.deskripsi || '';
+
+      // Tab 1: Ringkasan
+      document.getElementById('ringkasan-intro').textContent = found.ringkasan_intro || '';
+      const poinList = Array.isArray(found.poin_penting) ? found.poin_penting : [];
+      document.getElementById('poin-penting-list').innerHTML = poinList.map((p, idx) => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 card-shadow">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center">${idx + 1}</span>
+            <h4 class="font-extrabold text-slate-800 text-base">${p.judul}</h4>
+          </div>
+          <p class="text-slate-700 text-sm sm:text-base leading-relaxed pl-8">${p.isi}</p>
+        </div>
+      `).join('');
+
+      // Tab 2: Cara Cepat
+      document.getElementById('cara-biasa-judul').textContent = found.cara_biasa_judul || 'Cara Biasa';
+      document.getElementById('cara-biasa-isi').textContent = found.cara_biasa_isi || '-';
+      document.getElementById('cara-cepat-judul').textContent = found.cara_cepat_judul || 'Cara Cepat';
+      document.getElementById('cara-cepat-isi').textContent = found.cara_cepat_isi || '-';
+
+      // Tab 3: Visual & Video
+      document.getElementById('visual-caption').textContent = found.visual_caption || 'Sentuh alat peraga di bawah ini.';
+      renderInteractiveVisual(found);
+      document.getElementById('video-judul').textContent = found.video_judul || `Video ${found.bab}`;
+      document.getElementById('video-durasi').textContent = found.video_durasi || '4 Menit • Hemat Data';
+      document.getElementById('video-link').href = found.video_url || `https://www.youtube.com/results?search_query=${encodeURIComponent(found.bab)}`;
+
+      // Tab 4: Kuis
+      initQuiz(found.id);
+
+      switchLessonTab('ringkasan');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchLessonTab(tabName) {
+      const tabs = ['ringkasan', 'trik', 'visual', 'kuis'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`ltab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === tabName) {
+          btn.className = "touch-target rounded-xl py-2 px-1 text-xs sm:text-sm font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 transition bg-teal-600 text-white shadow-sm";
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = "touch-target rounded-xl py-2 px-1 text-xs sm:text-sm font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 transition text-slate-600 hover:bg-slate-100";
+          panel.classList.add('hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. VISUAL INTERAKTIF RINGAN (ZERO-BANDWIDTH INLINE SVG & CARDS)
+    // =========================================================================
+    let visualState = { count: 5, jarNum: 7, silanum: 1, placeVal: 14 };
+
+    function renderInteractiveVisual(lesson) {
+      const box = document.getElementById('visual-container');
+      const vType = lesson.visual_type || 'flashcard_grid';
+
+      if (vType === 'counting_apples') {
+        const apples = Array.from({ length: visualState.count }, () => `
+          <span class="text-3xl sm:text-4xl animate-pop inline-block">🍎</span>
+        `).join('');
+        box.innerHTML = `
+          <div class="text-center w-full space-y-4">
+            <div class="min-h-[90px] bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-center gap-2">
+              ${apples || '<span class="text-slate-400 font-bold">Keranjang Kosong (0)</span>'}
+            </div>
+            <div class="text-2xl font-black text-teal-700">Jumlah Apel: ${visualState.count}</div>
+            <div class="flex items-center justify-center gap-3">
+              <button onclick="updateAppleCount(-1)" class="touch-target px-5 py-2.5 rounded-2xl bg-rose-100 text-rose-800 font-black text-lg active:scale-95">- Kurangi</button>
+              <button onclick="updateAppleCount(1)" class="touch-target px-5 py-2.5 rounded-2xl bg-emerald-100 text-emerald-800 font-black text-lg active:scale-95">+ Tambah</button>
+            </div>
+          </div>
+        `;
+      } else if (vType === 'jarimatika_hand' || vType === 'jarimatika_tens') {
+        const isTens = vType === 'jarimatika_tens';
+        const mult = isTens ? 10 : 1;
+        const val = visualState.jarNum * mult;
+        const n = visualState.jarNum;
+        const thumbOpen = n >= 5;
+        const f1 = (n % 5) >= 1;
+        const f2 = (n % 5) >= 2;
+        const f3 = (n % 5) >= 3;
+        const f4 = (n % 5) >= 4;
+
+        const nums = [1,2,3,4,5,6,7,8,9].map(num => `
+          <button onclick="setJarNum(${num})" class="w-10 h-10 rounded-xl font-black text-sm ${n === num ? 'bg-amber-500 text-white shadow' : 'bg-white text-slate-700 border border-slate-200'}">${num * mult}</button>
+        `).join('');
+
+        box.innerHTML = `
+          <div class="text-center w-full space-y-3">
+            <div class="flex flex-wrap justify-center gap-1.5">${nums}</div>
+            <svg viewBox="0 0 220 150" class="w-52 h-36 mx-auto">
+              <rect x="65" y="75" width="90" height="60" rx="22" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+              <!-- Jempol (5 / 50) -->
+              <rect x="${thumbOpen ? '25' : '55'}" y="${thumbOpen ? '82' : '90'}" width="42" height="22" rx="11" fill="${thumbOpen ? '#F59E0B' : '#FCD34D'}" stroke="#B45309" stroke-width="2.5"/>
+              <text x="45" y="76" font-size="11" font-weight="800" fill="#92400E">${thumbOpen ? (5*mult) : ''}</text>
+              <!-- 4 Jari -->
+              <rect x="70" y="${f1 ? '20' : '55'}" width="16" height="${f1 ? '58' : '24'}" rx="8" fill="${f1 ? '#38BDF8' : '#E2E8F0'}" stroke="#0284C7" stroke-width="2"/>
+              <rect x="92" y="${f2 ? '14' : '55'}" width="16" height="${f2 ? '64' : '24'}" rx="8" fill="${f2 ? '#38BDF8' : '#E2E8F0'}" stroke="#0284C7" stroke-width="2"/>
+              <rect x="114" y="${f3 ? '18' : '55'}" width="16" height="${f3 ? '60' : '24'}" rx="8" fill="${f3 ? '#38BDF8' : '#E2E8F0'}" stroke="#0284C7" stroke-width="2"/>
+              <rect x="136" y="${f4 ? '28' : '55'}" width="16" height="${f4 ? '50' : '24'}" rx="8" fill="${f4 ? '#38BDF8' : '#E2E8F0'}" stroke="#0284C7" stroke-width="2"/>
+            </svg>
+            <div class="text-lg font-black text-amber-900">Nilai Jari: ${val} ${thumbOpen ? `(Jempol ${5*mult} + ${(n-5)*mult})` : ''}</div>
+          </div>
+        `;
+      } else if (vType === 'pancasila_symbols') {
+        const silas = [
+          { no: 1, icon: "⭐", simbol: "Bintang Emas", bunyi: "Ketuhanan Yang Maha Esa", sikap: "Rajin beribadah & berdoa sebelum belajar" },
+          { no: 2, icon: "⛓️", simbol: "Rantai Emas", bunyi: "Kemanusiaan yang Adil dan Beradab", sikap: "Menolong teman yang jatuh & bersikap sopan" },
+          { no: 3, icon: "🌳", simbol: "Pohon Beringin", bunyi: "Persatuan Indonesia", sikap: "Hidup rukun & cinta produk Indonesia" },
+          { no: 4, icon: "🐂", simbol: "Kepala Banteng", bunyi: "Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan", sikap: "Berdiskusi & menghargai pendapat teman" },
+          { no: 5, icon: "🌾", simbol: "Padi dan Kapas", bunyi: "Keadilan Sosial bagi Seluruh Rakyat Indonesia", sikap: "Berbagi dengan adil & gemar menabung" }
+        ];
+        const cur = silas[visualState.silanum - 1];
+        box.innerHTML = `
+          <div class="w-full space-y-3 text-center">
+            <div class="flex justify-center gap-2">
+              ${silas.map(s => `<button onclick="setSilaNum(${s.no})" class="w-11 h-11 rounded-2xl font-black text-base ${visualState.silanum === s.no ? 'bg-rose-600 text-white shadow' : 'bg-white text-slate-700 border border-slate-200'}">${s.no}</button>`).join('')}
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-rose-200 space-y-1.5">
+              <div class="text-4xl">${cur.icon}</div>
+              <div class="text-xs font-extrabold uppercase text-rose-700">Sila ke-${cur.no} • Simbol: ${cur.simbol}</div>
+              <div class="text-base font-black text-slate-800">"${cur.bunyi}"</div>
+              <div class="text-xs font-bold text-emerald-700 bg-emerald-50 inline-block px-3 py-1 rounded-full mt-1">Contoh Sikap: ${cur.sikap}</div>
+            </div>
+          </div>
+        `;
+      } else if (vType === 'place_value_11_20') {
+        const satuan = visualState.placeVal - 10;
+        box.innerHTML = `
+          <div class="w-full text-center space-y-3">
+            <input type="range" min="11" max="20" value="${visualState.placeVal}" oninput="setPlaceVal(this.value)" class="w-full accent-teal-600" />
+            <div class="text-3xl font-black text-teal-700">Angka: ${visualState.placeVal}</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                <div class="text-xs font-extrabold text-amber-800">1 PULUHAN (10)</div>
+                <div class="text-lg mt-1">🟦🟦🟦🟦🟦<br/>🟦🟦🟦🟦🟦</div>
+              </div>
+              <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3">
+                <div class="text-xs font-extrabold text-teal-800">${satuan} SATUAN (${satuan})</div>
+                <div class="text-lg mt-1">${'🟨'.repeat(satuan) || '-'}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Default: Flashcard Grid (Mendukung visual_cards dari Google Sheets / JSON!)
+        const defaultCards = [
+          { icon: "📖", label: "ba - ju", sub: "Baju Baru" },
+          { icon: "📘", label: "bu - ku", sub: "Buku Cerita" },
+          { icon: "⚽", label: "bo - la", sub: "Bola Sepak" },
+          { icon: "🦆", label: "be - bek", sub: "Bebek Berenang" }
+        ];
+        const hijaiyahCards = [
+          { icon: "اَ", label: "A (Fathah)", sub: "Garis di atas" },
+          { icon: "اِ", label: "I (Kasrah)", sub: "Garis di bawah" },
+          { icon: "اُ", label: "U (Dammah)", sub: "Tanda di atas" },
+          { icon: "بَ", label: "Ba (Fathah)", sub: "Satu titik bawah" }
+        ];
+        const cards = Array.isArray(lesson.visual_cards) && lesson.visual_cards.length > 0
+          ? lesson.visual_cards
+          : (vType === 'hijaiyah_cards' ? hijaiyahCards : defaultCards);
+
+        box.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+            ${cards.map(c => `
+              <div onclick="this.classList.toggle('ring-4'); this.classList.toggle('ring-teal-300')" class="cursor-pointer bg-white rounded-2xl p-3.5 border border-slate-200 text-center card-shadow active:scale-95 transition">
+                <div class="text-3xl sm:text-4xl mb-1.5 font-black text-teal-700">${c.icon || '🌟'}</div>
+                <div class="text-sm font-black text-slate-800">${c.label || ''}</div>
+                <div class="text-xs font-semibold text-slate-500 mt-0.5">${c.sub || ''}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function updateAppleCount(delta) {
+      visualState.count = Math.max(0, Math.min(10, visualState.count + delta));
+      if (activeLesson) renderInteractiveVisual(activeLesson);
+    }
+    function setJarNum(num) {
+      visualState.jarNum = num;
+      if (activeLesson) renderInteractiveVisual(activeLesson);
+    }
+    function setSilaNum(num) {
+      visualState.silanum = num;
+      if (activeLesson) renderInteractiveVisual(activeLesson);
+    }
+    function setPlaceVal(val) {
+      visualState.placeVal = Number(val);
+      if (activeLesson) renderInteractiveVisual(activeLesson);
+    }
+
+    // =========================================================================
+    // 8. ENGINE LATIHAN SOAL & PEMBAHASAN INSTAN (OFFLINE-READY)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initQuiz(materiId) {
+      const rawQuestions = appData.soal.filter(s => s.materi_id === materiId);
+      const limit = Number(APP_CONFIG.quiz_limit) || 10;
+      const selected = shuffleArray(rawQuestions).slice(0, limit).map(q => {
+        const choices = shuffleArray([
+          { text: q.correct_answer, isCorrect: true },
+          { text: q.wrong_answer_1, isCorrect: false },
+          { text: q.wrong_answer_2, isCorrect: false },
+          { text: q.wrong_answer_3, isCorrect: false }
+        ]);
+        return { ...q, choices };
+      });
+
+      quizState = { questions: selected, index: 0, score: 0, answered: false };
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      if (quizState.questions.length === 0) {
+        box.innerHTML = `<p class="text-center text-slate-500 font-bold py-6">Soal latihan untuk bab ini belum tersedia.</p>`;
+        return;
+      }
+
+      if (quizState.index >= quizState.questions.length) {
+        const total = quizState.questions.length;
+        const pct = Math.round((quizState.score / total) * 100);
+        const stars = pct >= 80 ? '⭐⭐⭐' : (pct >= 50 ? '⭐⭐' : '⭐');
+
+        // Simpan skor tertinggi & statistik soal dikuasai ke localStorage per siswa
+        const prev = progressData[activeLesson.id] || { highScore: 0, answeredCount: 0, correctCount: 0, masteredIds: [] };
+        const prevMastered = new Set(Array.isArray(prev.masteredIds) ? prev.masteredIds : []);
+        quizState.questions.forEach(q => {
+          if (q._userCorrect && q.id) prevMastered.add(q.id);
+        });
+
+        progressData[activeLesson.id] = {
+          completed: true,
+          highScore: Math.max(prev.highScore || 0, pct),
+          answeredCount: (Number(prev.answeredCount) || 0) + total,
+          correctCount: (Number(prev.correctCount) || 0) + quizState.score,
+          masteredIds: Array.from(prevMastered)
+        };
+
+        // Catat aktivitas harian untuk grafik 7 hari terakhir
+        const todayKey = new Date().toISOString().slice(0, 10);
+        if (!progressData._daily || typeof progressData._daily !== 'object') {
+          progressData._daily = {};
+        }
+        progressData._daily[todayKey] = (Number(progressData._daily[todayKey]) || 0) + total;
+
+        localStorage.setItem(getProgressStorageKey(), JSON.stringify(progressData));
+
+        box.innerHTML = `
+          <div class="text-center py-6 space-y-4 animate-pop">
+            <div class="text-5xl">${stars}</div>
+            <h3 class="text-2xl font-black text-slate-800">Latihan Selesai!</h3>
+            <p class="text-base text-slate-600 font-semibold">Kamu menjawab benar <span class="text-emerald-600 font-black">${quizState.score}</span> dari <span class="font-black">${total}</span> soal.</p>
+            <div class="inline-block px-6 py-3 rounded-2xl bg-teal-50 border border-teal-200 text-3xl font-black text-teal-700">Nilai: ${pct}</div>
+            <div class="pt-3 flex flex-col sm:flex-row justify-center gap-3">
+              <button onclick="initQuiz('${activeLesson.id}')" class="touch-target px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base shadow-sm active:scale-95 transition">🔄 Ulangi Latihan</button>
+              <button onclick="goHome()" class="touch-target px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base active:scale-95 transition">Pilih Bab Lain</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const cur = quizState.questions[quizState.index];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-500">
+            <span>SOAL ${quizState.index + 1} DARI ${quizState.questions.length}</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Benar: ${quizState.score}</span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-relaxed">${cur.question}</h3>
+          <div class="space-y-2.5">
+            ${cur.choices.map((c, idx) => `
+              <button id="opt-${idx}" onclick="selectAnswer(${idx})" class="touch-target w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-800 flex items-center gap-3 transition">
+                <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black text-sm flex items-center justify-center shrink-0">${letters[idx]}</span>
+                <span class="text-base">${c.text}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="explanation-box" class="hidden space-y-3 pt-2 animate-pop"></div>
+        </div>
+      `;
+    }
+
+    function selectAnswer(chosenIdx) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+
+      const cur = quizState.questions[quizState.index];
+      const chosen = cur.choices[chosenIdx];
+      cur._userCorrect = Boolean(chosen.isCorrect);
+      if (chosen.isCorrect) quizState.score++;
+
+      cur.choices.forEach((c, idx) => {
+        const btn = document.getElementById(`opt-${idx}`);
+        if (c.isCorrect) {
+          btn.className = "touch-target w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-950 flex items-center gap-3";
+        } else if (idx === chosenIdx) {
+          btn.className = "touch-target w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-900 flex items-center gap-3";
+        } else {
+          btn.className = "touch-target w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/60 font-semibold text-slate-400 flex items-center gap-3";
+        }
+      });
+
+      const expBox = document.getElementById('explanation-box');
+      expBox.classList.remove('hidden');
+      expBox.innerHTML = `
+        <div class="rounded-2xl p-4 border ${chosen.isCorrect ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/80 border-rose-200'}">
+          <div class="font-black text-base ${chosen.isCorrect ? 'text-emerald-800' : 'text-rose-800'} mb-2">
+            ${chosen.isCorrect ? '🎉 Hebat! Jawabanmu Benar!' : '💡 Hampir Tepat! Yuk Cek Pembahasannya:'}
+          </div>
+          <div class="space-y-2 text-sm text-slate-800">
+            <div class="bg-white/90 p-3 rounded-xl border border-slate-200/70">
+              <span class="font-extrabold text-slate-600 block text-xs uppercase mb-0.5">🐢 Langkah Biasa</span>
+              <p class="leading-relaxed">${cur.explanation_normal || '-'}</p>
+            </div>
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <span class="font-extrabold text-amber-800 block text-xs uppercase mb-0.5">⚡ Trik Cara Cepat</span>
+              <p class="font-semibold text-amber-950 leading-relaxed">${cur.explanation_fast_trick || '-'}</p>
+            </div>
+          </div>
+          <button onclick="nextQuestion()" class="touch-target w-full mt-4 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base shadow-sm active:scale-95 transition">
+            ${quizState.index + 1 < quizState.questions.length ? 'Soal Berikutnya →' : 'Lihat Nilai Akhir 🏆'}
+          </button>
+        </div>
+      `;
+    }
+
+    function nextQuestion() {
+      quizState.index++;
+      quizState.answered = false;
+      renderQuiz();
+    }
+
+    // Start App
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

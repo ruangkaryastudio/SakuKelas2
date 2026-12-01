@@ -1,0 +1,20 @@
+{
+  "name": "SakuKelas 2 - Belajar Cepat & Hemat Kuota",
+  "short_name": "SakuKelas 2",
+  "description": "Aplikasi belajar offline-first Kurikulum Merdeka untuk Kelas 2 SD.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3FAF8",
+  "theme_color": "#0D9488",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
